@@ -21,6 +21,7 @@
     "**/_fresh/*"
   ],
   "imports": {
+    "@/": "./","/": "./",
     "$fresh/": "https://deno.land/x/fresh@1.7.3/",
     "@std/front-matter": "jsr:@std/front-matter@^1.0.9",
     "preact": "https://esm.sh/preact@10.22.0",

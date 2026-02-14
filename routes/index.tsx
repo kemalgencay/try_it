@@ -1,3 +1,7 @@
+// deno-lint-ignore-file
+import { PageProps } from "$fresh/server.ts";
+import { getPosts } from "@/utils/posts.ts";
+// deno-lint-ignore-file jsx-key jsx-key
 interface Post {
   slug: string;
   title: string;
@@ -13,33 +17,7 @@ export const handler: Handlers<Post[]> = {
     return ctx.render(posts);
   },
 };
-async function getPosts(): Promise<Post[]> {
-  const files = Deno.readDir("./posts");
-  const promises = [];
-  for await (const file of files) {
-    const slug = file.name.replace(".md", "");
-    promises.push(getPost(slug));
-  }
-  const posts = await Promise.all(promises) as Post[];
-  posts.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
-  return posts;
-}
-// Importing two new std lib functions to help with parsing front matter and joining file paths.
-import { extract } from "$std/front_matter/any.ts";
-import { join } from "$std/path/mod.ts";
 
-async function getPost(slug: string): Promise<Post | null> {
-  const text = await Deno.readTextFile(join("./posts", `${slug}.md`));
-  const { attrs, body } = extract(text);
-  return {
-    slug,
-    title: attrs.title,
-    publishedAt: new Date(attrs.published_at),
-    content: body,
-    snippet: attrs.snippet,
-  };
-}
-import { PageProps } from "$fresh/server.ts";
 
 export default function BlogIndexPage(props: PageProps<Post[]>) {
   const posts = props.data;
@@ -61,7 +39,7 @@ function PostCard(props: { post: Post }) {
           {post.title}
         </h3>
         <time class="text-gray-500">
-          {new Date(post.publishedAt).toLocaleDateString("en-us", {
+          {new Date(post.publishedAt).toLocaleDateString("tr-TR", {
             year: "numeric",
             month: "long",
             day: "numeric",
